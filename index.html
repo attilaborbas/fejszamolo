@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<title>Fejszámoló</title>
+<meta name="claude:search" content="Fejszámoló gyakorlóoldal gyerekeknek: összeadás, kivonás, szorzás és osztás. A gyerek beírja az eredményt a számgombokon, és helyes válasznál jön a következő feladat. Állítható a számkör, a szorzótábla, a tízesátlépés és a kör hossza. Fekete alapon barackszínű golyósor számolja a helyes válaszokat. Mental math practice game.">
+<meta name="description" content="Összeadás, kivonás, szorzás és osztás gyakorlása gyerekeknek.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#121214">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Fejszámoló</h1>
+  <p id="clock" hidden></p>
+  <button id="open" class="quiet" aria-controls="settings" aria-expanded="false">Beállítások</button>
+</header>
+
+<main>
+  <div class="stage">
+    <section id="play" aria-label="Feladat">
+      <p id="status" role="status"></p>
+      <p id="task"></p>
+      <div id="beads" role="img"></div>
+      <p class="count"><span id="today"></span><span id="row"></span></p>
+      <div id="pad"></div>
+    </section>
+
+    <section id="result" hidden aria-label="Eredmény" tabindex="-1">
+      <h2 id="r-title"></h2>
+      <p id="r-line"></p>
+      <div id="r-missed"></div>
+      <button id="again" class="main">Új kör</button>
+    </section>
+  </div>
+
+  <aside id="settings" aria-label="Beállítások">
+    <div class="head"><h2>Beállítások</h2><button id="close" class="quiet">Kész</button></div>
+
+    <fieldset><legend>Gyors választás</legend>
+      <div class="chips" id="presets">
+        <button data-preset="konnyu">Könnyű</button><button data-preset="kozepes">Közepes</button><button data-preset="nehez">Nehéz</button>
+      </div></fieldset>
+
+    <fieldset><legend>Műveletek</legend><div class="chips" id="ops"></div></fieldset>
+
+    <fieldset data-for="+−"><legend>Összeadás és kivonás eddig</legend>
+      <div class="chips" data-key="max" data-options="10,20,50,100,1000"></div>
+      <label class="line" for="max">Más szám <input id="max" type="number" inputmode="numeric" min="5" max="1000"></label></fieldset>
+
+    <fieldset data-for="+−"><legend>Tízesátlépés</legend>
+      <div class="chips" data-key="carry" data-options="any:Vegyesen,without:Nélküle,with:Csak azzal"></div></fieldset>
+
+    <fieldset data-for="×÷"><legend>Szorzótáblák</legend>
+      <div class="chips ten" id="tables"></div></fieldset>
+
+    <fieldset><legend>Kör</legend>
+      <div class="chips" data-key="round" data-options="endless:Végtelen,count:Feladatszám,time:Időre"></div>
+      <div class="chips" data-key="count" data-options="10:10 feladat,20:20 feladat,50:50 feladat" data-when="count"></div>
+      <div class="chips" data-key="minutes" data-options="1:1 perc,2:2 perc,5:5 perc" data-when="time"></div></fieldset>
+
+    <fieldset><legend>Válaszadás</legend>
+      <div class="chips" data-key="answer" data-options="type:Beírás,pick:Választás négyből"></div>
+      <label class="line" for="auto">Ellenőrzés pipa nélkül <input id="auto" type="checkbox" role="switch"></label>
+      <label class="line" for="missing">Hiányzó tag is (5 + ? = 12) <input id="missing" type="checkbox" role="switch"></label></fieldset>
+
+    <fieldset><legend>Megoldás megmutatása</legend>
+      <div class="chips" data-key="help" data-options="1:1 hiba után,3:3 hiba után,0:Soha"></div></fieldset>
+
+    <fieldset><legend>Megjelenés</legend>
+      <div class="chips" data-key="look" data-options="night:Éjszaka,paper:Papír,sea:Tenger"></div>
+      <label class="line" for="sound">Hangok <input id="sound" type="checkbox" role="switch"></label></fieldset>
+  </aside>
+
+  <section id="stats" aria-label="Eredmények">
+    <div><h2>Ezen a héten</h2><div id="week"></div></div>
+    <div><h2>Ezeket gyakoroljuk még</h2><div id="trouble"></div>
+      <button id="wipe" class="quiet">Eredmények törlése</button></div>
+  </section>
+</main>
+
+<script src="tasks.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
