@@ -62,15 +62,15 @@
     if (!tries) { round.clean++; log.row++; log.best = Math.max(log.best, log.row);
       if (log.trouble[task.key] && !--log.trouble[task.key]) delete log.trouble[task.key]; }
     said = task;
-    const n = solvedToday(), ten = n % 10 === 0; cheer = n === 50 ? t.flies : ten && n < 50 ? t.grew : null;
+    const n = solvedToday(), ten = n % 10 === 0; cheer = ten ? t.tens(n) : null;
     if (ten) { beep(523, 659, 784, 1047); confetti(); } else beep(660, 880);
-    award(false); hop("happy");
+    award(false); pop();
     if (s.round === "count" && round.solved >= s.count) return finish();
     newTask(); draw();
   };
   const wrong = () => {
     if (!tries) { log.row = 0; round.wrong.push(task); if (task.key in log.trouble || Object.keys(log.trouble).length < 40) log.trouble[task.key] = 2; }
-    tries++; missed = true; beep(240); saveLog(); draw(); hop("kind");
+    tries++; missed = true; beep(240); saveLog(); draw();
   };
   // Matricák: ami most járt, azt elmenti és megmutatja
   const progress = perfect => ({ today: solvedToday(), streak: Stickers.dayStreak(log.days, new Date()), perfect });
@@ -82,7 +82,7 @@
     $("toast").classList.add("on"); clearTimeout(hide); hide = setTimeout(() => $("toast").classList.remove("on"), 3600);
   };
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  const hop = kind => { const m = $("mascot"); m.classList.remove("happy", "kind"); void m.offsetWidth; m.classList.add(kind); };   // egyszer lejátszott mozdulat
+  const pop = () => { const st = $("status"); st.classList.remove("pop"); void st.offsetWidth; st.classList.add("pop"); };   // egyszer lejátszott mozdulat
   const confetti = () => { if (calm.matches) return; const c = document.createElement("div"); c.className = "confetti"; c.setAttribute("aria-hidden", "true");
     c.innerHTML = Array.from({ length: 44 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${["#ff6f91", "#ffd65c", "#6a3df0", "#5fb63f", "#1f9ed1", "#ff7a2f"][i % 6]};animation-delay:${Math.random() * 0.4}s;--x:${Math.random() * 160 - 80}px;--r:${Math.random() * 900 - 450}deg"></i>`).join("");
     document.body.append(c); setTimeout(() => c.remove(), 2800); };
@@ -110,7 +110,7 @@
     $("play").hidden = round.over; $("result").hidden = !round.over;
     if (round.over) return drawResult();
     const st = $("status"), help = s.help && tries >= s.help, good = said && !typed && !tries;
-    st.className = missed ? "bad" : good ? "good" : "";
+    st.classList.toggle("bad", missed); st.classList.toggle("good", !!good);
     st.textContent = missed ? (help ? t.solution(task.answer) : t.retry) : good ? cheer ?? t.right(line(said)) : t[task.op];
 
     const field = `<span class="field${typed ? "" : " empty"}${missed ? " bad" : ""}">${typed || "?"}</span>`, part = k => (task.hide === k ? field : `<span>${task[k]}</span>`);
@@ -118,8 +118,7 @@
     $("task").className = String(task.a).length + String(task.b).length + String(task.c).length > 7 ? "long" : "";
 
     // A megoldott golyók balra csúsznak a dróton, a többi jobbra vár
-    const n = solvedToday(); $("mascot").innerHTML = Mascot.draw(n, missed ? "kind" : good ? "happy" : "think");
-    const on = n && n % 10 === 0 ? 10 : n % 10;
+    const n = solvedToday(); const on = n && n % 10 === 0 ? 10 : n % 10;
     [...$("beads").children].forEach((b, i) => { b.className = i < on ? "on" : ""; b.style.left = (i < on ? i * 8.1 : 100 - (10 - i) * 8.1 + 0.5) + "%"; });
     $("beads").setAttribute("aria-label", t.today(n));
     $("today").textContent = t.today(n);

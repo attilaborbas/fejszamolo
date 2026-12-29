@@ -50,15 +50,7 @@ dialog .main { width: 100%; margin-top: 8px; }
 
 /* Feladat */
 .stage, #stats { width: min(520px, 100%); margin: auto; }
-.friend { display: flex; align-items: center; gap: 14px; height: 92px; }
-#mascot { flex: 0 1 auto; height: 88px; } #mascot svg { display: block; height: 100%; max-width: 100%; overflow: visible; }
-#mascot .face { fill: #23331c; } #mascot .face path { fill: none; stroke: #23331c; stroke-width: 4; stroke-linecap: round; } #mascot .face .eye { fill: #fff; } #mascot .face .mouth { fill: #a3243b; stroke: none; }
-#mascot .seg, #mascot .head, #mascot .wings { transform-box: fill-box; }
-#mascot.happy .seg { animation: hop .45s ease-out; } #mascot.happy svg { animation: hop .5s ease-out; } #mascot.happy .wings { transform-origin: center; animation: flap .25s 3; } #mascot.kind svg { animation: nod .5s; transform-origin: 80% 90%; }
-@keyframes hop { 40% { transform: translateY(-14px); } } @keyframes flap { 50% { transform: scaleX(.72); } } @keyframes nod { 30% { transform: rotate(-4deg); } 65% { transform: rotate(3deg); } }
-#status { position: relative; flex: 0 1 auto; background: var(--bg); border-radius: 18px; padding: 10px 16px; font-size: 18px; line-height: 1.25; font-weight: 800; } #status:empty { visibility: hidden; }
-#status::before { content: ""; position: absolute; left: -8px; top: calc(50% - 9px); border: 9px solid transparent; border-left: 0; border-right-color: var(--bg); }
-:root[data-look=night] #status, :root[data-look=sea] #status, :root[data-look=paper] #status { background: var(--well); } :root[data-look=night] #status::before, :root[data-look=sea] #status::before, :root[data-look=paper] #status::before { border-right-color: var(--well); }
+#status { min-height: 32px; font-size: 22px; line-height: 1.3; font-weight: 800; transform-origin: 0 60%; } #status.pop { animation: pop .4s; } @keyframes pop { 45% { transform: scale(1.12); } }
 #status.good { color: var(--accent); } #status.bad { color: var(--wrong); }
 #task { display: flex; align-items: center; gap: .22em; font-size: clamp(38px, 11.5vw, 76px); font-weight: 900; line-height: 1; min-height: 1.6em; white-space: nowrap; }
 #task.long { font-size: clamp(28px, 8.4vw, 60px); min-height: 2.03em; }
@@ -70,7 +62,7 @@ dialog .main { width: 100%; margin-top: 8px; }
 #beads i.on { background: var(--accent); }
 .count { display: flex; justify-content: space-between; color: var(--gray); margin: 6px 0 14px; }
 #pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 10px; padding-bottom: 6px; }
-#pad button { height: clamp(52px, 8.4vh, 76px); font-size: 30px; font-weight: 900; border-radius: 20px; background: var(--key); box-shadow: 0 6px 0 var(--edge); transition: transform .06s, box-shadow .06s; }
+#pad button { height: clamp(52px, 10vh, 80px); font-size: 30px; font-weight: 900; border-radius: 20px; background: var(--key); box-shadow: 0 6px 0 var(--edge); transition: transform .06s, box-shadow .06s; }
 #pad button:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 1px 0 var(--edge); }
 #pad button:disabled { cursor: default; color: var(--off); } #pad.pick button:disabled { opacity: .55; box-shadow: none; transform: translateY(5px); }
 #pad .ok { background: var(--accent); color: var(--on); box-shadow: 0 6px 0 var(--press); }
@@ -117,7 +109,7 @@ input[role=switch]:checked { background: var(--accent); } input[role=switch]:che
 @media (min-width: 900px) {
   .stage, #stats { width: min(1000px, 100%); } main { padding-top: 24px; }
   #play { display: grid; grid-template-columns: minmax(0, 1fr) 380px; column-gap: 64px; grid-template-rows: auto auto auto 1fr; }
-  #pad { grid-area: 1 / 2 / 5; } #pad.pick { align-content: center; } .friend { height: 170px; } #mascot { height: 160px; } #status { font-size: 22px; }
+  #pad { grid-area: 1 / 2 / 5; } #pad.pick { align-content: center; } #status { padding-top: 24px; font-size: 26px; min-height: 60px; }
   #stats { grid-template-columns: minmax(0, 1fr) 380px; }
 }
 @media (max-width: 599px) {
