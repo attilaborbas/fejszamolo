@@ -10,11 +10,12 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <header>
   <h1>Fejszámoló</h1>
+  <button id="who" class="quiet" aria-haspopup="dialog"></button>
   <p id="clock" hidden></p>
   <button id="open" class="quiet" aria-controls="settings" aria-expanded="false">Beállítások</button>
 </header>
@@ -82,7 +83,20 @@
   </section>
 </main>
 
-<script src="tasks.js"></script>
-<script src="app.js"></script>
+<dialog id="profiles" aria-labelledby="p-title">
+  <div class="head"><h2 id="p-title">Ki játszik?</h2><button id="p-close" class="quiet">Bezárás</button></div>
+  <div id="p-list"></div>
+  <form id="p-form" hidden>
+    <label for="p-name">Név vagy becenév</label>
+    <input id="p-name" type="text" maxlength="20" autocomplete="off" required>
+    <fieldset><legend>Szín</legend><div id="p-colors"></div></fieldset>
+    <button class="main">Mentés</button>
+    <button type="button" id="p-back" class="quiet">Mégse</button>
+    <button type="button" id="p-delete" class="quiet"></button>
+  </form>
+</dialog>
+
+<script src="tasks.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

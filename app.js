@@ -1,15 +1,31 @@
 {
   const $ = id => document.getElementById(id), T = window.Tasks;
-  const load = (key, or) => { try { return JSON.parse(localStorage.getItem(key)) ?? or; } catch { return or; } };
-  const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* privát ablak: mentés nélkül is működik */ } };
+  const memory = {};   // ha a böngésző nem enged menteni, az oldal bezárásáig innen megy minden
+  const load = (key, or) => { try { return JSON.parse(localStorage.getItem(key) ?? memory[key] ?? "null") ?? or; } catch { return or; } };
+  const save = (key, value) => { memory[key] = JSON.stringify(value); try { localStorage.setItem(key, memory[key]); } catch { /* marad a memory */ } };
+  const drop = key => { delete memory[key]; try { localStorage.removeItem(key); } catch { /* nincs mit törölni */ } };
 
-  let s = T.clean(load("fejszamolo.settings", null));
-  let log = { days: {}, trouble: {}, row: 0, best: 0, ...load("fejszamolo.log", {}) };   // days: { "2026-12-29": 14 }
+  // Profilok: { current: "p1", list: [{ id, name, color }] }. Mindegyiknek saját beállítása és eredménye van.
+  const COLORS = [["#fec394", "Barack"], ["#8fd3ff", "Kék"], ["#a8e6a1", "Zöld"], ["#ffd65c", "Sárga"], ["#e3b5ff", "Lila"], ["#ff9fb0", "Rózsaszín"]];
+  const keyFor = (kind, id = who.current) => `fejszamolo.${id}.${kind}`;
+  let who = load("fejszamolo.profiles", null);
+  if (!Array.isArray(who?.list) || !who.list.length) {
+    who = { current: "p1", list: [{ id: "p1", name: "1. játékos", color: COLORS[0][0] }] };
+    for (const kind of ["settings", "log"]) { const old = load("fejszamolo." + kind, null); if (old) { save(keyFor(kind), old); drop("fejszamolo." + kind); } }   // a profilok előtti mentés
+    save("fejszamolo.profiles", who);
+  }
+  if (!who.list.some(p => p.id === who.current)) who.current = who.list[0].id;
+  const me = () => who.list.find(p => p.id === who.current);
+  const logOf = id => ({ days: {}, trouble: {}, row: 0, best: 0, ...load(keyFor("log", id), {}) });
+
+  let s = T.clean(load(keyFor("settings"), null));
+  let log = logOf(who.current);                                                            // days: { "2026-12-29": 14 }
   let task, typed, tries, missed, tried, said;                                              // az aktuális feladat
   let round;                                                                               // az aktuális kör
   let armed = false;                                                                       // törlés: második koppintásra vár
 
   const dayKey = (d = new Date()) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const saveLog = () => save(keyFor("log"), log);
   const solvedToday = () => log.days[dayKey()] ?? 0;
   const line = t => `${t.a} ${t.op} ${t.b} = ${t.c}`;
 
@@ -35,13 +51,13 @@
     round.solved++;
     if (!tries) { round.clean++; log.row++; log.best = Math.max(log.best, log.row);
       if (log.trouble[task.key] && !--log.trouble[task.key]) delete log.trouble[task.key]; }
-    said = line(task); beep(660, 880); save("fejszamolo.log", log);
+    said = line(task); beep(660, 880); saveLog();
     if (s.round === "count" && round.solved >= s.count) return finish();
     newTask(); draw();
   };
   const wrong = () => {
     if (!tries) { log.row = 0; round.wrong.push(line(task)); if (task.key in log.trouble || Object.keys(log.trouble).length < 40) log.trouble[task.key] = 2; }
-    tries++; missed = true; beep(180); save("fejszamolo.log", log); draw();
+    tries++; missed = true; beep(180); saveLog(); draw();
   };
   const press = key => {
     if (round.over) return;
@@ -125,7 +141,7 @@
   };
   // A megjelenés és a hang nem kezd új kört, minden más igen
   const change = part => { const quiet = Object.keys(part).every(k => ["look", "sound", "help", "auto"].includes(k));
-    s = T.clean({ ...s, ...part }); save("fejszamolo.settings", s); drawSettings(); quiet ? draw() : newRound(); };
+    s = T.clean({ ...s, ...part }); save(keyFor("settings"), s); drawSettings(); quiet ? draw() : newRound(); };
   const flip = (list, x) => (list.includes(x) ? (list.length > 1 ? list.filter(y => y !== x) : list) : [...list, x]);   // egy mindig marad
 
   const panel = $("settings"), show = on => { panel.classList.toggle("open", on); $("open").setAttribute("aria-expanded", on); document.body.style.overflow = on ? "hidden" : ""; $(on ? "close" : "open").focus(); };
@@ -138,13 +154,39 @@
   $("max").onchange = e => change({ max: e.target.value === "" ? s.max : e.target.value });
   for (const k of ["auto", "missing", "sound"]) $(k).onchange = e => change({ [k]: e.target.checked });
 
+  // Profilválasztó
+  const box = $("profiles"), form = $("p-form"); let editing = null, sure = false;
+  const face = p => { const i = document.createElement("i"); i.className = "face"; i.style.background = p.color; i.textContent = [...p.name][0].toUpperCase(); i.setAttribute("aria-hidden", "true"); return i; };
+  const el = (tag, text, props = {}) => Object.assign(document.createElement(tag), { textContent: text }, props);   // a név mindig szöveg, sosem HTML
+  const PEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13.5 6.5l4 4"/></svg>';
+  const drawWho = () => { $("who").replaceChildren(face(me()), el("span", me().name)); $("who").setAttribute("aria-label", `${me().name}, játékos váltása`); };
+  const drawList = () => { editing = null; form.hidden = true; $("p-list").hidden = false; $("p-title").textContent = "Ki játszik?";
+    $("p-list").replaceChildren(...who.list.map(p => { const row = el("div", "", { className: "person" }), go = el("button", "", { onclick: () => { switchTo(p.id); box.close(); } }), n = logOf(p.id).days[dayKey()] ?? 0;
+      const text = el("div", ""); text.append(el("span", p.name), el("small", `Ma ${n} helyes`)); go.append(face(p), text); go.setAttribute("aria-pressed", p.id === who.current);
+      const pen = el("button", "", { className: "quiet", innerHTML: PEN, onclick: () => edit(p) }); pen.setAttribute("aria-label", `${p.name} szerkesztése`); row.append(go, pen); return row; }),
+      el("button", "Új gyerek", { id: "p-new", className: "main", onclick: () => edit(null), hidden: who.list.length >= 12 })); };
+  const edit = p => { editing = p; sure = false; form.hidden = false; $("p-list").hidden = true; $("p-title").textContent = p ? "Profil szerkesztése" : "Új gyerek"; $("p-name").value = p?.name ?? "";
+    const free = COLORS.find(([c]) => !who.list.some(q => q.color === c)) ?? COLORS[0], color = p?.color ?? free[0];
+    $("p-colors").innerHTML = COLORS.map(([c, name]) => `<input type="radio" name="color" value="${c}" aria-label="${name}" style="background:${c}"${c === color ? " checked" : ""}>`).join("");
+    $("p-delete").hidden = !p || who.list.length < 2; $("p-delete").textContent = "Profil törlése"; $("p-name").focus(); };
+  const switchTo = id => { save("fejszamolo.profiles", Object.assign(who, { current: id })); s = T.clean(load(keyFor("settings"), null)); log = logOf(id); armed = false; task = null; drawWho(); drawSettings(); newRound(); };
+  form.onsubmit = e => { e.preventDefault(); const name = $("p-name").value.trim(), color = new FormData(form).get("color"); if (!name) { $("p-name").value = ""; return $("p-name").reportValidity(); }
+    if (editing) { Object.assign(editing, { name, color }); save("fejszamolo.profiles", who); drawWho(); return drawList(); }
+    const id = "p" + Date.now().toString(36); who.list.push({ id, name, color }); switchTo(id); box.close(); };
+  $("p-delete").onclick = () => { if (!sure) { sure = true; $("p-delete").textContent = "Biztosan? Az eredményei is törlődnek"; return; }
+    const { id } = editing; who.list = who.list.filter(p => p.id !== id); if (id === who.current) switchTo(who.list[0].id); else save("fejszamolo.profiles", who);
+    drop(keyFor("settings", id)); drop(keyFor("log", id)); drawList(); };
+  $("p-back").onclick = drawList; $("p-close").onclick = () => box.close();
+  $("who").onclick = () => { drawList(); box.showModal(); };
+  box.onclick = e => { if (e.target === box) box.close(); };
+
   $("pad").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; b.dataset.pick ? choose(+b.dataset.pick) : press(b.dataset.key); });
   $("again").onclick = newRound;
-  $("wipe").onclick = () => { if (armed) { log = { days: {}, trouble: {}, row: 0, best: 0 }; save("fejszamolo.log", log); armed = false; draw(); } else { armed = true; drawStats(); setTimeout(() => { armed = false; drawStats(); }, 4000); } };
+  $("wipe").onclick = () => { if (armed) { log = { days: {}, trouble: {}, row: 0, best: 0 }; saveLog(); armed = false; draw(); } else { armed = true; drawStats(); setTimeout(() => { armed = false; drawStats(); }, 4000); } };
 
   document.addEventListener("keydown", e => {
     if (e.key === "Escape" && panel.classList.contains("open")) return show(false);
-    if (e.ctrlKey || e.metaKey || e.altKey || panel.classList.contains("open") || e.target.matches?.("input[type=number]")) return;
+    if (box.open || e.ctrlKey || e.metaKey || e.altKey || panel.classList.contains("open") || e.target.matches?.("input[type=number]")) return;
     if (s.answer === "pick") return;
     const key = /^[0-9]$/.test(e.key) ? e.key : e.key === "Enter" ? "ok" : e.key === "Backspace" ? "del" : null;
     if (!key || (key === "ok" && e.target.closest?.("button, input") && !$("pad").contains(e.target))) return;   // egy kijelölt gombon az Enter a gombé
@@ -152,5 +194,5 @@
   });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) draw(); });   // éjfél után az új nap számai
 
-  drawSettings(); newRound();
+  drawWho(); drawSettings(); newRound();
 }
