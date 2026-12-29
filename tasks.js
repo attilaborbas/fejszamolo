@@ -16,7 +16,8 @@
     help: 3,                               // ennyi hiba után mutatja a megoldást, 0: soha
     auto: false,
     sound: true,
-    look: "night",
+    look: "day",
+    v: 2,                                  // 2: a gyerekbarát külső óta
   };
 
   const PRESETS = {
@@ -87,12 +88,13 @@
 
   // Mentett vagy hiányos beállításból mindig használhatót ad
   function clean(raw) {
-    const s = { ...DEFAULTS, ...(raw && typeof raw === "object" ? raw : {}) }, one = (k, list) => { if (!list.includes(s[k])) s[k] = DEFAULTS[k]; };
+    if (raw && !raw.v && raw.look === "night") raw = { ...raw, look: "day" };   // a régi alapértelmezett helyére az új lép
+    const s = { ...DEFAULTS, ...(raw && typeof raw === "object" ? raw : {}), v: 2 }, one = (k, list) => { if (!list.includes(s[k])) s[k] = DEFAULTS[k]; };
     const num = (k, lo, hi) => { const n = Math.round(Number(s[k])); s[k] = Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : DEFAULTS[k]; };
     s.ops = OPS.filter(o => Array.isArray(s.ops) && s.ops.includes(o)); if (!s.ops.length) s.ops = [...DEFAULTS.ops];
     s.tables = Array.from({ length: 10 }, (_, i) => i + 1).filter(n => Array.isArray(s.tables) && s.tables.includes(n)); if (!s.tables.length) s.tables = [...DEFAULTS.tables];
     num("max", 5, 1000); num("count", 5, 100); num("minutes", 1, 10); num("help", 0, 5);
-    one("carry", ["any", "without", "with"]); one("answer", ["type", "pick"]); one("round", ["endless", "count", "time"]); one("look", ["night", "paper", "sea"]);
+    one("carry", ["any", "without", "with"]); one("answer", ["type", "pick"]); one("round", ["endless", "count", "time"]); one("look", ["day", "night", "paper", "sea"]);
     for (const k of ["missing", "auto", "sound"]) s[k] = !!s[k];
     return s;
   }

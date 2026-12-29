@@ -8,6 +8,7 @@
   // Nyelv: az eszközé, nem a profilé. Aki a nyelvválasztó előtt is játszott már, annak magyar marad.
   let lang = load("fejszamolo.lang", null);
   if (!I18n.TEXTS[lang]) lang = load("fejszamolo.profiles", null) || load("fejszamolo.settings", null) ? "hu" : I18n.detect(navigator.languages);
+  save("fejszamolo.lang", lang);
   let t = I18n.TEXTS[lang];
   const sign = op => t.signs[op] ?? op;
 
@@ -23,11 +24,12 @@
   if (!who.list.some(p => p.id === who.current)) who.current = who.list[0].id;
   const nameOf = p => (p.name && p.name !== "1. játékos" ? p.name : t.player);   // amíg nem nevezik át, a név a nyelvvel változik
   const me = () => who.list.find(p => p.id === who.current);
-  const logOf = id => ({ days: {}, trouble: {}, row: 0, best: 0, ...load(keyFor("log", id), {}) });
+  const EMPTY = () => ({ days: {}, trouble: {}, row: 0, best: 0, total: 0, ops: {}, tables: {}, stickers: {} });
+  const logOf = id => { const old = load(keyFor("log", id), {}), l = { ...EMPTY(), ...old }; l.total = old.total ?? Object.values(l.days).reduce((a, n) => a + n, 0); return l; };
 
   let s = T.clean(load(keyFor("settings"), null));
   let log = logOf(who.current);                                                            // days: { "2026-12-29": 14 }
-  let task, typed, tries, missed, tried, said;                                              // az aktuális feladat
+  let task, typed, tries, missed, tried, said, cheer;                                              // az aktuális feladat
   let round;                                                                               // az aktuális kör
   let armed = false;                                                                       // törlés: második koppintásra vár
 
@@ -46,26 +48,44 @@
 
   // Kör és feladat
   const newTask = () => { task = T.next(s, log.trouble, task?.key); typed = ""; tries = 0; missed = false; tried = []; };
-  const newRound = () => { clearInterval(round?.timer); round = { solved: 0, clean: 0, wrong: [], start: null, over: false }; said = null; newTask(); draw(); };
+  const newRound = () => { clearInterval(round?.timer); round = { solved: 0, clean: 0, wrong: [], start: null, over: false }; said = null; cheer = null; newTask(); draw(); };
   const left = () => (round.start === null ? s.minutes * 60 : Math.max(0, Math.ceil(s.minutes * 60 - (Date.now() - round.start) / 1000)));
   const begin = () => { if (round.start !== null) return; round.start = Date.now();
     if (s.round === "time") round.timer = setInterval(() => { left() ? drawClock() : finish(); }, 250); };
-  const finish = () => { clearInterval(round.timer); round.over = true; round.took = Math.round((Date.now() - round.start) / 1000); draw(); $("result").focus({ preventScroll: true }); };
+  const finish = () => { clearInterval(round.timer); round.over = true; round.took = Math.round((Date.now() - round.start) / 1000);
+    award(s.round === "count" && round.solved >= 10 && !round.wrong.length); draw(); $("result").focus({ preventScroll: true }); };
 
   const right = () => {
     log.days[dayKey()] = solvedToday() + 1;
     for (const d of Object.keys(log.days).sort().slice(0, -60)) delete log.days[d];
-    round.solved++;
+    round.solved++; Stickers.count(log, task, !tries);
     if (!tries) { round.clean++; log.row++; log.best = Math.max(log.best, log.row);
       if (log.trouble[task.key] && !--log.trouble[task.key]) delete log.trouble[task.key]; }
-    said = task; beep(660, 880); saveLog();
+    said = task;
+    const n = solvedToday(), ten = n % 10 === 0; cheer = n === 50 ? t.flies : ten && n < 50 ? t.grew : null;
+    if (ten) { beep(523, 659, 784, 1047); confetti(); } else beep(660, 880);
+    award(false); hop("happy");
     if (s.round === "count" && round.solved >= s.count) return finish();
     newTask(); draw();
   };
   const wrong = () => {
     if (!tries) { log.row = 0; round.wrong.push(task); if (task.key in log.trouble || Object.keys(log.trouble).length < 40) log.trouble[task.key] = 2; }
-    tries++; missed = true; beep(180); saveLog(); draw();
+    tries++; missed = true; beep(240); saveLog(); draw(); hop("kind");
   };
+  // Matricák: ami most járt, azt elmenti és megmutatja
+  const progress = perfect => ({ today: solvedToday(), streak: Stickers.dayStreak(log.days, new Date()), perfect });
+  const stickerName = x => t.sticker[x.kind](x, t[x.op]);
+  let hide;
+  const award = perfect => {
+    const got = Stickers.fresh(log, progress(perfect)); got.forEach(x => { log.stickers[x.id] = dayKey(); }); saveLog(); if (!got.length) return;
+    $("toast").innerHTML = `<div>${got.slice(0, 3).map(x => Stickers.art(x, sign)).join("")}<p>${t.newSticker}<b>${got.slice(0, 3).map(stickerName).join(", ")}</b></p></div>`;
+    $("toast").classList.add("on"); clearTimeout(hide); hide = setTimeout(() => $("toast").classList.remove("on"), 3600);
+  };
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const hop = kind => { const m = $("mascot"); m.classList.remove("happy", "kind"); void m.offsetWidth; m.classList.add(kind); };   // egyszer lejátszott mozdulat
+  const confetti = () => { if (calm.matches) return; const c = document.createElement("div"); c.className = "confetti"; c.setAttribute("aria-hidden", "true");
+    c.innerHTML = Array.from({ length: 44 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${["#ff6f91", "#ffd65c", "#6a3df0", "#5fb63f", "#1f9ed1", "#ff7a2f"][i % 6]};animation-delay:${Math.random() * 0.4}s;--x:${Math.random() * 160 - 80}px;--r:${Math.random() * 900 - 450}deg"></i>`).join("");
+    document.body.append(c); setTimeout(() => c.remove(), 2800); };
   const press = key => {
     if (round.over) return;
     if (key === "ok") { if (typed && !missed) { begin(); +typed === task.answer ? right() : wrong(); } return; }
@@ -85,19 +105,21 @@
   $("beads").innerHTML = "<i></i>".repeat(10);
 
   const draw = () => {
-    drawClock(); drawStats();
+    drawClock(); drawStats(); $("album-count").textContent = Object.keys(log.stickers).length; $("album-open").setAttribute("aria-label", t.stickersOf(Object.keys(log.stickers).length, Stickers.LIST.length));
+    paint();
     $("play").hidden = round.over; $("result").hidden = !round.over;
     if (round.over) return drawResult();
     const st = $("status"), help = s.help && tries >= s.help, good = said && !typed && !tries;
     st.className = missed ? "bad" : good ? "good" : "";
-    st.textContent = missed ? (help ? t.solution(task.answer) : t.retry) : good ? t.right(line(said)) : t[task.op];
+    st.textContent = missed ? (help ? t.solution(task.answer) : t.retry) : good ? cheer ?? t.right(line(said)) : t[task.op];
 
     const field = `<span class="field${typed ? "" : " empty"}${missed ? " bad" : ""}">${typed || "?"}</span>`, part = k => (task.hide === k ? field : `<span>${task[k]}</span>`);
     $("task").innerHTML = `${part("a")}<span>${sign(task.op)}</span>${part("b")}<span>=</span>${part("c")}`;
     $("task").className = String(task.a).length + String(task.b).length + String(task.c).length > 7 ? "long" : "";
 
     // A megoldott golyók balra csúsznak a dróton, a többi jobbra vár
-    const n = solvedToday(), on = n && n % 10 === 0 ? 10 : n % 10;
+    const n = solvedToday(); $("mascot").innerHTML = Mascot.draw(n, missed ? "kind" : good ? "happy" : "think");
+    const on = n && n % 10 === 0 ? 10 : n % 10;
     [...$("beads").children].forEach((b, i) => { b.className = i < on ? "on" : ""; b.style.left = (i < on ? i * 8.1 : 100 - (10 - i) * 8.1 + 0.5) + "%"; });
     $("beads").setAttribute("aria-label", t.today(n));
     $("today").textContent = t.today(n);
@@ -111,6 +133,9 @@
     if (!pick) pad.querySelector("[data-key=del]").disabled = !typed;
   };
 
+  // A háttér színe a művelettől függ
+  const paint = () => { const root = document.documentElement; if (task) root.dataset.op = { "+": "add", "−": "sub", "×": "mul", "÷": "div" }[task.op];
+    document.querySelector("meta[name=theme-color]").content = getComputedStyle(root).getPropertyValue("--page").trim(); };
   const chips = list => `<ul class="list">${list.map(x => `<li>${x}</li>`).join("")}</ul>`;
   const drawResult = () => { const r = round, min = Math.floor(r.took / 60), sec = r.took % 60;
     $("r-title").textContent = t.result(r.solved);
@@ -144,8 +169,7 @@
 
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const drawSettings = () => {
-    document.documentElement.dataset.look = s.look;
-    document.querySelector("meta[name=theme-color]").content = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+    document.documentElement.dataset.look = s.look; paint();
     const press = (b, on) => b.setAttribute("aria-pressed", on);
     groups.forEach(g => { g.hidden = !!g.dataset.when && g.dataset.when !== s.round; [...g.children].forEach(b => press(b, b.dataset.value === String(s[g.dataset.key]))); });
     [...$("ops").children].forEach(b => press(b, s.ops.includes(b.dataset.op)));
@@ -160,8 +184,8 @@
     s = T.clean({ ...s, ...part }); save(keyFor("settings"), s); drawSettings(); quiet ? draw() : newRound(); };
   const flip = (list, x) => (list.includes(x) ? (list.length > 1 ? list.filter(y => y !== x) : list) : [...list, x]);   // egy mindig marad
 
-  const panel = $("settings"), show = on => { panel.classList.toggle("open", on); $("open").setAttribute("aria-expanded", on); document.body.style.overflow = on ? "hidden" : ""; $(on ? "close" : "open").focus(); };
-  $("open").onclick = () => show(true); $("close").onclick = () => show(false);
+  const panel = $("settings"), show = on => { panel.classList.toggle("open", on); $("scrim").hidden = !on; $("open").setAttribute("aria-expanded", on); document.body.style.overflow = on ? "hidden" : ""; $(on ? "close" : "open").focus(); };
+  $("open").onclick = () => show(true); $("close").onclick = $("scrim").onclick = () => show(false);
   panel.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
     if (d.lang) { lang = d.lang; t = I18n.TEXTS[lang]; save("fejszamolo.lang", lang); drawTexts(); drawWho(); drawSettings(); draw(); }
     else if (d.op) change({ ops: flip(s.ops, d.op) });
@@ -170,6 +194,14 @@
     else if (d.value) { const k = b.parentElement.dataset.key; change({ [k]: typeof T.DEFAULTS[k] === "number" ? +d.value : d.value }); } });
   $("max").onchange = e => change({ max: e.target.value === "" ? s.max : e.target.value });
   for (const k of ["auto", "missing", "sound"]) $(k).onchange = e => change({ [k]: e.target.checked });
+
+  // Matricaalbum
+  const album = $("album");
+  $("album-open").onclick = () => { const x = progress(false);
+    $("a-list").innerHTML = Stickers.LIST.map(k => { const got = log.stickers[k.id], n = Math.min(k.have(log, x), k.need); return `<li class="${got ? "got" : ""}">${Stickers.art(k, sign)}<b>${stickerName(k)}</b><small>${got || k.need === 1 ? t.stickerHow[k.kind] : `${n} / ${k.need}<br>${t.stickerHow[k.kind]}`}</small></li>`; }).join("");
+    album.showModal(); };
+  $("a-close").onclick = () => album.close();
+  album.onclick = e => { if (e.target === album) album.close(); };
 
   // Profilválasztó
   const box = $("profiles"), form = $("p-form"); let editing = null, sure = false;
@@ -199,11 +231,11 @@
 
   $("pad").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; b.dataset.pick ? choose(+b.dataset.pick) : press(b.dataset.key); });
   $("again").onclick = newRound;
-  $("wipe").onclick = () => { if (armed) { log = { days: {}, trouble: {}, row: 0, best: 0 }; saveLog(); armed = false; draw(); } else { armed = true; drawStats(); setTimeout(() => { armed = false; drawStats(); }, 4000); } };
+  $("wipe").onclick = () => { if (armed) { log = EMPTY(); saveLog(); armed = false; draw(); } else { armed = true; drawStats(); setTimeout(() => { armed = false; drawStats(); }, 4000); } };
 
   document.addEventListener("keydown", e => {
     if (e.key === "Escape" && panel.classList.contains("open")) return show(false);
-    if (box.open || e.ctrlKey || e.metaKey || e.altKey || panel.classList.contains("open") || e.target.matches?.("input[type=number]")) return;
+    if (box.open || album.open || e.ctrlKey || e.metaKey || e.altKey || panel.classList.contains("open") || e.target.matches?.("input[type=number]")) return;
     if (s.answer === "pick") return;
     const key = /^[0-9]$/.test(e.key) ? e.key : e.key === "Enter" ? "ok" : e.key === "Backspace" ? "del" : null;
     if (!key || (key === "ok" && e.target.closest?.("button, input") && !$("pad").contains(e.target))) return;   // egy kijelölt gombon az Enter a gombé
