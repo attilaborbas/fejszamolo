@@ -1,0 +1,93 @@
+// A felület szövegei. Új nyelv: másolj le egy blokkot, fordítsd le, és tedd a neve mellé a NAMES-be.
+(function (root) {
+  const NAMES = { hu: "Magyar", en: "English", de: "Deutsch", es: "Español" };
+
+  const TEXTS = {
+    hu: {
+      title: "Fejszámoló", about: "Összeadás, kivonás, szorzás és osztás gyakorlása gyerekeknek.",
+      "+": "Összeadás", "−": "Kivonás", "×": "Szorzás", "÷": "Osztás", signs: {},
+      settings: "Beállítások", done: "Kész", language: "Nyelv",
+      quick: "Gyors választás", konnyu: "Könnyű", kozepes: "Közepes", nehez: "Nehéz",
+      ops: "Műveletek", max: "Összeadás és kivonás eddig", otherMax: "Más szám",
+      carry: "Tízesátlépés", "carry.any": "Vegyesen", "carry.without": "Nélküle", "carry.with": "Csak azzal",
+      tables: "Szorzótáblák", table: n => `${n}. szorzótábla`,
+      round: "Kör", "round.endless": "Végtelen", "round.count": "Feladatszám", "round.time": "Időre", count: n => `${n} feladat`, minutes: n => `${n} perc`,
+      answer: "Válaszadás", "answer.type": "Beírás", "answer.pick": "Választás négyből", auto: "Ellenőrzés pipa nélkül", missing: "Hiányzó tag is (5\u00a0+\u00a0?\u00a0=\u00a012)",
+      helpTitle: "Megoldás megmutatása", help: n => (n ? `${n} hiba után` : "Soha"),
+      look: "Megjelenés", "look.night": "Éjszaka", "look.paper": "Papír", "look.sea": "Tenger", sound: "Hangok",
+      retry: "Próbáld újra", solution: n => `A megoldás: ${n}`, right: s => `Helyes! ${s}`,
+      today: n => `Ma ${n} helyes`, inRow: n => `Egymás után ${n}`, best: n => `Rekord ${n}`, erase: "Törlés", check: "Ellenőrzés", task: "Feladat",
+      result: n => `${n} jó megoldás`, first: (n, m, s) => `Elsőre ${n} sikerült. Idő: ${m ? m + " perc " : ""}${s} másodperc.`, notFirst: "Ezek nem mentek elsőre", again: "Új kör",
+      results: "Eredmények", week: "Ezen a héten", days: ["H", "K", "Sze", "Cs", "P", "Szo", "V"], trouble: "Ezeket gyakoroljuk még",
+      noTrouble: "Amit a gyerek elront, az ide kerül, és gyakrabban jön elő, amíg kétszer elsőre nem sikerül.", wipe: "Eredmények törlése", wipeSure: "Biztosan törlöd?",
+      who: "Ki játszik?", player: "1. játékos", change: n => `${n}, játékos váltása`, close: "Bezárás", edit: "Profil szerkesztése", editOf: n => `${n} szerkesztése`, add: "Új gyerek",
+      name: "Név vagy becenév", color: "Szín", colors: ["Barack", "Kék", "Zöld", "Sárga", "Lila", "Rózsaszín"], save: "Mentés", cancel: "Mégse", remove: "Profil törlése", removeSure: "Biztosan? Az eredményei is törlődnek",
+    },
+    en: {
+      title: "Mental Math", about: "Addition, subtraction, multiplication and division practice for kids.",
+      "+": "Addition", "−": "Subtraction", "×": "Multiplication", "÷": "Division", signs: {},
+      settings: "Settings", done: "Done", language: "Language",
+      quick: "Quick choice", konnyu: "Easy", kozepes: "Medium", nehez: "Hard",
+      ops: "Operations", max: "Add and subtract up to", otherMax: "Other number",
+      carry: "Carrying and borrowing", "carry.any": "Mixed", "carry.without": "Without", "carry.with": "Only with",
+      tables: "Times tables", table: n => `${n} times table`,
+      round: "Round", "round.endless": "Endless", "round.count": "Set number", "round.time": "Timed", count: n => `${n} problems`, minutes: n => `${n} min`,
+      answer: "Answering", "answer.type": "Type it", "answer.pick": "Pick from four", auto: "Check without the tick", missing: "Missing numbers too (5\u00a0+\u00a0?\u00a0=\u00a012)",
+      helpTitle: "Show the answer", help: n => (n ? `After ${n} ${n === 1 ? "mistake" : "mistakes"}` : "Never"),
+      look: "Appearance", "look.night": "Night", "look.paper": "Paper", "look.sea": "Sea", sound: "Sounds",
+      retry: "Try again", solution: n => `The answer is ${n}`, right: s => `Correct! ${s}`,
+      today: n => `${n} correct today`, inRow: n => `${n} in a row`, best: n => `Record ${n}`, erase: "Delete", check: "Check", task: "Problem",
+      result: n => `${n} correct`, first: (n, m, s) => `${n} right first time. Time: ${m ? m + " min " : ""}${s} s.`, notFirst: "Not right first time", again: "New round",
+      results: "Results", week: "This week", days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], trouble: "Still practising",
+      noTrouble: "Missed problems land here and come up more often until they are right first time twice.", wipe: "Clear results", wipeSure: "Really clear them?",
+      who: "Who is playing?", player: "Player 1", change: n => `${n}, change player`, close: "Close", edit: "Edit profile", editOf: n => `Edit ${n}`, add: "Add a child",
+      name: "Name or nickname", color: "Color", colors: ["Peach", "Blue", "Green", "Yellow", "Purple", "Pink"], save: "Save", cancel: "Cancel", remove: "Delete profile", removeSure: "Sure? Its results are deleted too",
+    },
+    de: {
+      title: "Kopfrechnen", about: "Plus, Minus, Mal und Geteilt üben für Kinder.",
+      "+": "Addition", "−": "Subtraktion", "×": "Multiplikation", "÷": "Division", signs: { "×": "·", "÷": ":" },
+      settings: "Einstellungen", done: "Fertig", language: "Sprache",
+      quick: "Schnellauswahl", konnyu: "Leicht", kozepes: "Mittel", nehez: "Schwer",
+      ops: "Rechenarten", max: "Addition und Subtraktion bis", otherMax: "Andere Zahl",
+      carry: "Zehnerübergang", "carry.any": "Gemischt", "carry.without": "Ohne", "carry.with": "Nur mit",
+      tables: "Einmaleins", table: n => `${n}er-Reihe`,
+      round: "Runde", "round.endless": "Endlos", "round.count": "Feste Anzahl", "round.time": "Auf Zeit", count: n => `${n} Aufgaben`, minutes: n => `${n} Min.`,
+      answer: "Antworten", "answer.type": "Eintippen", "answer.pick": "Aus vier wählen", auto: "Ohne Häkchen prüfen", missing: "Auch fehlende Zahlen (5\u00a0+\u00a0?\u00a0=\u00a012)",
+      helpTitle: "Lösung zeigen", help: n => (n ? `Nach ${n} ${n === 1 ? "Fehler" : "Fehlern"}` : "Nie"),
+      look: "Aussehen", "look.night": "Nacht", "look.paper": "Papier", "look.sea": "Meer", sound: "Töne",
+      retry: "Versuch es noch mal", solution: n => `Die Lösung ist ${n}`, right: s => `Richtig! ${s}`,
+      today: n => `Heute ${n} richtig`, inRow: n => `${n} in Folge`, best: n => `Rekord ${n}`, erase: "Löschen", check: "Prüfen", task: "Aufgabe",
+      result: n => `${n} richtig`, first: (n, m, s) => `${n} davon auf Anhieb. Zeit: ${m ? m + " Min. " : ""}${s} Sek.`, notFirst: "Nicht auf Anhieb richtig", again: "Neue Runde",
+      results: "Ergebnisse", week: "Diese Woche", days: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"], trouble: "Das üben wir noch",
+      noTrouble: "Falsch gelöste Aufgaben landen hier und kommen öfter dran, bis sie zweimal auf Anhieb klappen.", wipe: "Ergebnisse löschen", wipeSure: "Wirklich löschen?",
+      who: "Wer spielt?", player: "Spieler 1", change: n => `${n}, Spieler wechseln`, close: "Schließen", edit: "Profil bearbeiten", editOf: n => `${n} bearbeiten`, add: "Neues Kind",
+      name: "Name oder Spitzname", color: "Farbe", colors: ["Pfirsich", "Blau", "Grün", "Gelb", "Lila", "Rosa"], save: "Speichern", cancel: "Abbrechen", remove: "Profil löschen", removeSure: "Sicher? Auch die Ergebnisse werden gelöscht",
+    },
+    es: {
+      title: "Cálculo mental", about: "Práctica de sumas, restas, multiplicaciones y divisiones para niños.",
+      "+": "Suma", "−": "Resta", "×": "Multiplicación", "÷": "División", signs: {},
+      settings: "Ajustes", done: "Listo", language: "Idioma",
+      quick: "Selección rápida", konnyu: "Fácil", kozepes: "Medio", nehez: "Difícil",
+      ops: "Operaciones", max: "Sumas y restas hasta", otherMax: "Otro número",
+      carry: "Llevadas", "carry.any": "Mezcladas", "carry.without": "Sin llevadas", "carry.with": "Solo con llevadas",
+      tables: "Tablas de multiplicar", table: n => `Tabla del ${n}`,
+      round: "Ronda", "round.endless": "Sin fin", "round.count": "Por número", "round.time": "A contrarreloj", count: n => `${n} ejercicios`, minutes: n => `${n} min`,
+      answer: "Respuesta", "answer.type": "Escribir", "answer.pick": "Elegir entre cuatro", auto: "Comprobar sin pulsar ✓", missing: "También números ocultos (5\u00a0+\u00a0?\u00a0=\u00a012)",
+      helpTitle: "Mostrar la solución", help: n => (n ? `Tras ${n} ${n === 1 ? "error" : "errores"}` : "Nunca"),
+      look: "Aspecto", "look.night": "Noche", "look.paper": "Papel", "look.sea": "Mar", sound: "Sonidos",
+      retry: "Inténtalo otra vez", solution: n => `La solución es ${n}`, right: s => `¡Correcto! ${s}`,
+      today: n => `Hoy ${n} ${n === 1 ? "acierto" : "aciertos"}`, inRow: n => `${n} seguidos`, best: n => `Récord ${n}`, erase: "Borrar", check: "Comprobar", task: "Ejercicio",
+      result: n => `${n} ${n === 1 ? "acierto" : "aciertos"}`, first: (n, m, s) => `${n} a la primera. Tiempo: ${m ? m + " min " : ""}${s} s.`, notFirst: "No salieron a la primera", again: "Nueva ronda",
+      results: "Resultados", week: "Esta semana", days: ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"], trouble: "Para seguir practicando",
+      noTrouble: "Los ejercicios fallados aparecen aquí y salen más a menudo hasta acertarlos dos veces a la primera.", wipe: "Borrar resultados", wipeSure: "¿Seguro que quieres borrar?",
+      who: "¿Quién juega?", player: "Jugador 1", change: n => `${n}, cambiar de jugador`, close: "Cerrar", edit: "Editar perfil", editOf: n => `Editar ${n}`, add: "Añadir niño o niña",
+      name: "Nombre o apodo", color: "Color", colors: ["Melocotón", "Azul", "Verde", "Amarillo", "Morado", "Rosa"], save: "Guardar", cancel: "Cancelar", remove: "Eliminar perfil", removeSure: "¿Seguro? También se borran sus resultados",
+    },
+  };
+
+  // Az első ismert nyelv a böngésző listájából, különben angol
+  const detect = list => (list || []).map(l => String(l).slice(0, 2).toLowerCase()).find(l => TEXTS[l]) || "en";
+
+  const api = { NAMES, TEXTS, detect };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.I18n = api;
+})(typeof self !== "undefined" ? self : this);
