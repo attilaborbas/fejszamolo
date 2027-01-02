@@ -32,5 +32,23 @@ test("az elrontott feladat gyakrabban visszatér", () => {
 });
 
 test("hibás mentett beállítás is használható lesz", () => {
-  for (const raw of [null, 3, "x", { ops: [], tables: "no", max: "abc", round: 7 }, { max: 99999, count: -3 }]) { const s = T.clean(raw); assert.ok(s.ops.length && s.tables.length && s.max >= 5 && s.max <= 1000 && s.count >= 5); }
+  for (const raw of [null, 3, "x", { ops: [], tables: "no", max: "abc", round: 7 }, { max: 99999, count: -3 }]) { const s = T.clean(raw); assert.ok(s.ops.length && s.tables.length && s.max >= 5 && s.max <= 10000 && s.count >= 5); }
+});
+
+test("osztályok: felismerhetők, és a kerettanterv szerinti feladatokat adnak", () => {
+  for (const n of [1, 2, 3, 4]) { const s = T.clean({ ...T.grade(n), look: "sea" }); assert.equal(T.gradeOf(s), n); assert.equal(T.gradeOf(T.clean({ ...s, carry: "with" })), null);
+    many(s, t => { assert.ok(s.ops.includes(t.op) && Math.max(t.a, t.b, t.c) <= [20, 100, 1000, 10000][n - 1], t.key); assert.equal(new Set(t.choices).size, 4); assert.ok(t.choices.includes(t.answer));
+      const top = Math.max(t.a, t.c), unit = top <= 100 ? 1 : top <= 1000 ? 10 : 100; if ("+−".includes(t.op)) assert.ok(t.a % unit === 0 && t.b % unit === 0, t.key); }); }
+  assert.equal(T.gradeOf(T.clean(null)), null);
+});
+
+test("gyakorlás csak a nehéz feladatokból", () => {
+  assert.equal(T.practice({}), null); assert.equal(T.practice({ "7×8": 1 }, "7×8").key, "7×8");
+  const trouble = { "7×8": 2, "13−8": 1, "42÷6": 1 }, seen = new Set(); let last = "";
+  for (let i = 0; i < 200; i++) { const t = T.practice(trouble, last); assert.notEqual(t.key, last); assert.ok(t.choices.includes(t.answer)); seen.add(last = t.key); }
+  assert.deepEqual([...seen].sort(), Object.keys(trouble).sort());
+});
+
+test("a szorzótáblák rövid felirata", () => {
+  assert.equal(T.tablesText([2, 3, 4]), "2–4"); assert.equal(T.tablesText([2, 5, 10]), "2, 5, 10"); assert.equal(T.tablesText([9]), "9");
 });

@@ -19,3 +19,9 @@ test("minden matricának van neve, leírása és rajza minden nyelven", () => {
   assert.equal(new Set(S.LIST.map(s => s.id)).size, S.LIST.length);
   for (const t of Object.values(TEXTS)) for (const s of S.LIST) { assert.ok(!/undefined/.test(t.sticker[s.kind](s, t[s.op]))); assert.ok(t.stickerHow[s.kind]); assert.match(S.art(s), /^<svg.*<\/svg>$/); }
 });
+test("a következő matrica a legközelebbi, és az egymás utániaknál a mostani sorozat számít", () => {
+  const by = id => S.LIST.find(s => s.id === id), l = log({ total: 45, row: 6, best: 24, stickers: { first: "x" } });
+  assert.equal(S.next(l, at).id, "total50"); l.row = 24; l.stickers.row10 = "x"; assert.equal(S.next(l, at).id, "row25");
+  l.row = 0; assert.equal(S.progress(by("row25"), l, at), 0); assert.ok(S.fresh(log({ best: 12 }), at).some(s => s.id === "row10"));
+  for (const s of S.LIST) l.stickers[s.id] = "x"; assert.equal(S.next(l, at), null);
+});

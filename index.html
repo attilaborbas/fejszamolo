@@ -10,105 +10,103 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
-<header>
-  <h1 data-t="title">Fejszámoló</h1>
-  <button id="who" class="quiet" aria-haspopup="dialog"></button>
-  <p id="clock" hidden></p>
-  <button id="album-open" class="icon" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.7 6.2.8-4.6 4.3 1.2 6.200L12 17l-5.5 3 1.2-6.200L3.1 9.500l6.2-.8z"/></svg><b id="album-count"></b></button>
-  <button id="open" class="icon" aria-controls="settings" aria-expanded="false" aria-label="Beállítások" data-t-label="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h8M17 7h4M3 17h4M13 17h8"/><circle cx="14" cy="7" r="3"/><circle cx="10" cy="17" r="3"/></svg></button>
-</header>
+<div id="app">
+  <h1 class="away" data-t="title">Fejszámoló</h1>
+  <header>
+    <button id="who" class="glass" aria-haspopup="dialog"></button>
+    <p id="clock" hidden></p>
+    <button id="album-open" class="glass" aria-haspopup="dialog"><svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.5.9-4.7 4.6 1.1 6.500L12 17.500l-5.8 3.1 1.1-6.500L2.6 9.500l6.5-.9z"/></svg><b id="album-count"></b></button>
+    <button id="stats-open" class="glass" aria-haspopup="dialog" aria-label="Eredmények" data-t-label="results"><svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="12" width="5.6" height="9" rx="1.6"/><rect x="9.2" y="8" width="5.6" height="13" rx="1.6"/><rect x="16.4" y="4" width="5.6" height="17" rx="1.6"/></svg></button>
+    <button id="open" class="glass" aria-haspopup="dialog" aria-label="Beállítások" data-t-label="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 6h10M18.5 6h3M2.5 12h3M11.5 12h10M2.5 18h10M18.5 18h3"/><circle cx="15.5" cy="6" r="2.4"/><circle cx="8.5" cy="12" r="2.4"/><circle cx="15.5" cy="18" r="2.4"/></svg></button>
+  </header>
 
-<main>
-  <div class="stage">
-    <section id="play" aria-label="Feladat" data-t-label="task">
+  <main id="play" aria-label="Feladat" data-t-label="task">
+    <div class="question">
       <p id="status" role="status"></p>
-      <p id="task"></p>
-      <div id="beads" role="img"></div>
-      <p class="count"><span id="today"></span><span id="row"></span></p>
-      <div id="pad"></div>
-    </section>
+      <div id="stage"><p id="task" role="img"></p><p id="bye" aria-hidden="true"></p></div>
+      <div id="beads" aria-hidden="true"></div>
+      <p class="scores"><span><i data-t="todayShort">Ma</i> <b id="today"></b></span><span><i data-t="streak">Sorozat</i> <b id="row"></b></span><span><i data-t="best">Rekord</i> <b id="best"></b></span></p>
+    </div>
+    <div id="pad"></div>
+  </main>
 
-    <section id="result" hidden aria-label="Eredmények" data-t-label="results" tabindex="-1">
-      <h2 id="r-title"></h2>
-      <p id="r-line"></p>
-      <div id="r-missed"></div>
-      <button id="again" class="main" data-t="again">Új kör</button>
-    </section>
-  </div>
+  <main id="result" hidden aria-label="Eredmények" data-t-label="results" tabindex="-1">
+    <h2 id="r-title"></h2>
+    <p id="r-line"></p>
+    <div id="r-missed"></div>
+    <button id="again" class="main" data-t="again">Új kör</button>
+  </main>
+</div>
 
-  <div id="scrim" hidden></div>
-  <aside id="settings" aria-label="Beállítások" data-t-label="settings">
-    <div class="head"><h2 data-t="settings">Beállítások</h2><button id="close" class="quiet" data-t="done">Kész</button></div>
-
-    <fieldset><legend data-t="language">Nyelv</legend><div class="chips" id="langs"></div></fieldset>
-
-    <fieldset><legend data-t="quick">Gyors választás</legend>
-      <div class="chips" id="presets">
-        <button data-preset="konnyu" data-t="konnyu">Könnyű</button><button data-preset="kozepes" data-t="kozepes">Közepes</button><button data-preset="nehez" data-t="nehez">Nehéz</button>
-      </div></fieldset>
-
-    <fieldset><legend data-t="ops">Műveletek</legend><div class="chips" id="ops"></div></fieldset>
-
-    <fieldset data-for="+−"><legend data-t="max">Összeadás és kivonás eddig</legend>
-      <div class="chips" data-key="max" data-options="10,20,50,100,1000"></div>
-      <label class="line" for="max"><span data-t="otherMax">Más szám</span> <input id="max" type="number" inputmode="numeric" min="5" max="1000"></label></fieldset>
-
-    <fieldset data-for="+−"><legend data-t="carry">Tízesátlépés</legend>
-      <div class="chips" data-key="carry" data-options="any,without,with"></div></fieldset>
-
-    <fieldset data-for="×÷"><legend data-t="tables">Szorzótáblák</legend>
-      <div class="chips ten" id="tables"></div></fieldset>
-
-    <fieldset><legend data-t="round">Kör</legend>
-      <div class="chips" data-key="round" data-options="endless,count,time"></div>
-      <div class="chips" data-key="count" data-options="10,20,50" data-when="count"></div>
-      <div class="chips" data-key="minutes" data-options="1,2,5" data-when="time"></div></fieldset>
-
-    <fieldset><legend data-t="answer">Válaszadás</legend>
-      <div class="chips" data-key="answer" data-options="type,pick"></div>
-      <label class="line" for="auto"><span data-t="auto">Ellenőrzés pipa nélkül</span> <input id="auto" type="checkbox" role="switch"></label>
-      <label class="line" for="missing"><span data-t="missing">Hiányzó tag is (5 + ? = 12)</span> <input id="missing" type="checkbox" role="switch"></label></fieldset>
-
-    <fieldset><legend data-t="helpTitle">Megoldás megmutatása</legend>
-      <div class="chips" data-key="help" data-options="1,3,0"></div></fieldset>
-
-    <fieldset><legend data-t="look">Megjelenés</legend>
-      <div class="chips" data-key="look" data-options="day,night,paper,sea"></div>
-      <label class="line" for="sound"><span data-t="sound">Hangok</span> <input id="sound" type="checkbox" role="switch"></label></fieldset>
-  </aside>
-
-  <section id="stats" aria-label="Eredmények" data-t-label="results">
-    <div><h2 data-t="week">Ezen a héten</h2><div id="week"></div></div>
-    <div><h2 data-t="trouble">Ezeket gyakoroljuk még</h2><div id="trouble"></div>
-      <button id="wipe" class="quiet">Eredmények törlése</button></div>
-  </section>
-</main>
-
-<dialog id="album" aria-labelledby="a-title">
-  <div class="head"><h2 id="a-title" data-t="stickers">Matricák</h2><button id="a-close" class="quiet" data-t="close">Bezárás</button></div>
-  <ul id="a-list"></ul>
+<dialog id="album" class="sheet" aria-labelledby="a-title">
+  <div class="top"><h2 id="a-title"></h2><button class="glass close" data-t="done">Kész</button></div>
+  <div class="page" id="a-page"><div id="a-next"></div><ul id="a-list"></ul><div id="a-pop" hidden></div></div>
 </dialog>
-<div id="toast" role="status"></div>
 
-<dialog id="profiles" aria-labelledby="p-title">
-  <div class="head"><h2 id="p-title">Ki játszik?</h2><button id="p-close" class="quiet" data-t="close">Bezárás</button></div>
-  <div id="p-list"></div>
-  <form id="p-form" hidden>
-    <label for="p-name" data-t="name">Név vagy becenév</label>
-    <input id="p-name" type="text" maxlength="20" autocomplete="off" required>
-    <fieldset><legend data-t="color">Szín</legend><div id="p-colors"></div></fieldset>
-    <button class="main" data-t="save">Mentés</button>
-    <button type="button" id="p-back" class="quiet" data-t="cancel">Mégse</button>
-    <button type="button" id="p-delete" class="quiet"></button>
+<dialog id="stats" class="sheet" aria-labelledby="s-title">
+  <div class="top"><h2 id="s-title" data-t="results">Eredmények</h2><button class="glass close" data-t="done">Kész</button></div>
+  <div class="page">
+    <section class="card"><h3 data-t="week">Ezen a héten</h3><div id="week"></div></section>
+    <section class="card"><h3 data-t="trouble">Ezeket gyakoroljuk még</h3><div id="trouble"></div><button id="practice" class="main"></button></section>
+  </div>
+</dialog>
+
+<dialog id="profiles" class="sheet" aria-labelledby="p-title">
+  <div class="top"><h2 id="p-title" data-t="who">Ki játszik?</h2><button class="glass close" data-t="done">Kész</button></div>
+  <div class="page"><div id="p-list"></div><button id="p-new" class="main"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><span data-t="add">Új gyerek</span></button></div>
+</dialog>
+
+<dialog id="person" class="sheet" aria-labelledby="f-title">
+  <div class="top"><button class="glass close x" aria-label="Mégse" data-t-label="cancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><h2 id="f-title"></h2></div>
+  <form class="page" id="p-form">
+    <div id="p-face"></div>
+    <input id="p-name" class="card" type="text" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="words" enterkeyhint="done">
+    <section class="card"><h3 data-t="animal">Állat</h3><div id="p-animals"></div></section>
+    <section class="card"><h3 data-t="color">Szín</h3><div id="p-colors"></div></section>
+    <button id="p-save" class="main" data-t="save">Mentés</button>
+    <button type="button" id="p-delete" class="card danger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.500h16M9.5 6V3.500h5V6M6 6.500l1 14h10l1-14M10 10.500v6M14 10.500v6"/></svg><span data-t="remove">Profil törlése</span></button>
   </form>
 </dialog>
 
-<script src="i18n.js?v=5"></script>
-<script src="tasks.js?v=5"></script>
-<script src="stickers.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<dialog id="settings" class="sheet" aria-labelledby="g-title">
+  <div class="top"><h2 id="g-title" data-t="settings">Beállítások</h2><button class="glass close" data-t="done">Kész</button></div>
+  <div class="page">
+    <section><div class="me"><span id="g-me"></span><span id="g-now"></span></div><div id="grades"></div></section>
+
+    <div class="parts">
+      <section class="card part"><button class="fold" aria-expanded="false"><h3 data-t="ops">Műveletek</h3><span id="now-ops"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+        <div hidden><div id="ops"></div><label class="line"><span data-t="missing"></span><input id="missing" type="checkbox" role="switch"></label></div></section>
+
+      <section class="card part" data-for="+−"><button class="fold" aria-expanded="false"><h3 data-t="max">Összeadás és kivonás eddig</h3><span id="now-max"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+        <div hidden><label class="line"><span data-t="max"></span><span class="pick"><select data-key="max"></select></span></label><label class="line" id="round-line"><span data-t="roundOnly"></span><input id="roundOnly" type="checkbox" role="switch"></label><label class="line"><span data-t="carry"></span><span class="pick"><select data-key="carry"></select></span></label></div></section>
+
+      <section class="card part" data-for="×÷"><button class="fold" aria-expanded="false"><h3 data-t="tables">Szorzótáblák</h3><span id="now-tables"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+        <div hidden><div id="tables"></div></div></section>
+
+      <section class="card part"><button class="fold" aria-expanded="false"><h3 data-t="round">Kör</h3><span id="now-round"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+        <div hidden><label class="line"><span data-t="round"></span><span class="pick"><select data-key="round"></select></span></label><label class="line"><span data-t="round.count"></span><span class="pick"><select data-key="count"></select></span></label><label class="line"><span data-t="round.time"></span><span class="pick"><select data-key="minutes"></select></span></label></div></section>
+
+      <section class="card part"><button class="fold" aria-expanded="false"><h3 data-t="answer">Válaszadás</h3><span id="now-answer"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+        <div hidden><label class="line"><span data-t="answer"></span><span class="pick"><select data-key="answer"></select></span></label><label class="line"><span data-t="auto"></span><input id="auto" type="checkbox" role="switch"></label><label class="line"><span data-t="helpTitle"></span><span class="pick"><select data-key="help"></select></span></label></div></section>
+    </div>
+
+    <section class="card"><h3 data-t="look">Megjelenés</h3><div id="looks"></div></section>
+    <section class="card"><label class="line"><span data-t="sound">Hangok</span><input id="sound" type="checkbox" role="switch"></label><label class="line"><span data-t="language"></span><span class="pick"><select data-key="lang"></select></span></label></section>
+    <button id="wipe" class="card danger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.500h16M9.5 6V3.500h5V6M6 6.500l1 14h10l1-14M10 10.500v6M14 10.500v6"/></svg><span data-t="wipe">Eredmények törlése</span></button>
+  </div>
+</dialog>
+
+<dialog id="ask" aria-labelledby="ask-text"><p id="ask-text"></p><button id="ask-yes" class="danger"></button><button id="ask-no" data-t="cancel">Mégse</button></dialog>
+<div id="toast" role="status"></div>
+
+<script src="i18n.js?v=6"></script>
+<script src="tasks.js?v=6"></script>
+<script src="stickers.js?v=6"></script>
+<script src="animals.js?v=6"></script>
+<script src="beads.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

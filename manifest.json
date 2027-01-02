@@ -4,8 +4,8 @@
   "lang": "hu",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#121214",
-  "theme_color": "#121214",
+  "background_color": "#ffc83d",
+  "theme_color": "#ffc83d",
   "icons": [
     { "src": "icon.png", "sizes": "512x512", "type": "image/png" },
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
