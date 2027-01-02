@@ -183,8 +183,7 @@
     if (!pick) pad.querySelector("[data-press=del]").disabled = !typed;
   };
 
-  // A háttér színe nappal a művelettől függ
-  const paint = () => { const root = document.documentElement; root.dataset.look = s.look; if (task) root.dataset.op = { "+": "add", "−": "sub", "×": "mul", "÷": "div" }[task.op];
+  const paint = () => { const root = document.documentElement; root.dataset.look = s.look;
     document.querySelector("meta[name=theme-color]").content = getComputedStyle(root).getPropertyValue("--page").trim(); };
   const chips = list => `<ul class="list">${list.map(x => `<li>${x}</li>`).join("")}</ul>`;
   const drawResult = () => { const r = round;

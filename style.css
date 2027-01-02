@@ -1,11 +1,8 @@
 @font-face { font-family: Nunito; src: url(fonts/nunito-latin-ext-wght-normal.woff2) format("woff2"); font-weight: 200 1000; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20C0; }
 @font-face { font-family: Nunito; src: url(fonts/nunito-latin-wght-normal.woff2) format("woff2"); font-weight: 200 1000; font-display: swap; unicode-range: U+0000-00FF, U+2000-206F, U+2212, U+00D7, U+00F7; }
 
-/* A négy megjelenés. Ugyanazok a színek, mint az iOS appban (Shared/Look.swift). Nappal a háttér a művelettől függ. */
+/* A négy megjelenés. Ugyanazok a színek, mint az iOS appban (Shared/Look.swift). */
 :root, [data-look=day] { color-scheme: light; --page: #ffc83d; --empty: #cc9e41; --edge: #d0a140; --key: #fff; --off: #8d84a6; --ink: #2b1b4d; --gray: #4a3a6e; --accent: #6a3df0; --on: #fff; --press: #4a22c0; --wrong: #a83a06; --shine: rgb(255 255 255 / .9); }
-[data-look=day][data-op=sub] { --page: #7cccff; --empty: #69a2d4; --edge: #6aa5d8; }
-[data-look=day][data-op=mul] { --page: #ffa69a; --empty: #cc8588; --edge: #d08789; }
-[data-look=day][data-op=div] { --page: #cbb5ff; --empty: #a590d4; --edge: #a893d8; }
 [data-look=night] { color-scheme: dark; --page: #121214; --empty: #46464d; --edge: #000; --key: #2c2c31; --off: #83838d; --ink: #fff; --gray: #b8b8bd; --accent: #fec394; --on: #121214; --press: #a87547; --wrong: #ffb38a; --shine: rgb(255 255 255 / .18); }
 [data-look=paper] { color-scheme: light; --page: #fff; --empty: #c9c9d2; --edge: #cfcfd8; --key: #ececf1; --off: #7f7f8b; --ink: #17171b; --gray: #5b5b64; --accent: #b34700; --on: #fff; --press: #7d3200; --wrong: #b8420a; --shine: #fff; }
 [data-look=sea] { color-scheme: dark; --page: #06324a; --empty: #3b7290; --edge: #032233; --key: #14506f; --off: #7faac1; --ink: #fff; --gray: #b9d6e4; --accent: #ffd65c; --on: #06324a; --press: #b8942a; --wrong: #ffc2a1; --shine: rgb(255 255 255 / .2); }
